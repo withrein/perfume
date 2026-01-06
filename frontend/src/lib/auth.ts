@@ -50,9 +50,9 @@ export const authConfig = {
     },
     async session({ session, token }) {
       if (token && session.user) {
-        session.user.id = token.id as number;
-        session.user.role = token.role as string;
-        session.accessToken = token.accessToken as string;
+        (session.user as any).id = token.id;
+        (session.user as any).role = token.role;
+        (session as any).accessToken = token.accessToken;
       }
       return session;
     },

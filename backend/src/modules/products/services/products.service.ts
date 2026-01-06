@@ -14,7 +14,12 @@ export class ProductsService {
   async create(createProductDto: CreateProductDto) {
     const [product] = await this.db
       .insert(schema.products)
-      .values(createProductDto)
+      .values({
+        ...createProductDto,
+        price: createProductDto.price.toString(),
+        compareAtPrice: createProductDto.compareAtPrice?.toString(),
+        cost: createProductDto.cost?.toString(),
+      })
       .returning();
 
     return this.findOne(product.id);
@@ -96,9 +101,19 @@ export class ProductsService {
   }
 
   async update(id: number, updateProductDto: Partial<CreateProductDto>) {
+    const updateData: Record<string, unknown> = { ...updateProductDto };
+    if (updateProductDto.price !== undefined) {
+      updateData.price = updateProductDto.price.toString();
+    }
+    if (updateProductDto.compareAtPrice !== undefined) {
+      updateData.compareAtPrice = updateProductDto.compareAtPrice.toString();
+    }
+    if (updateProductDto.cost !== undefined) {
+      updateData.cost = updateProductDto.cost.toString();
+    }
     const [updated] = await this.db
       .update(schema.products)
-      .set(updateProductDto)
+      .set(updateData)
       .where(eq(schema.products.id, id))
       .returning();
 

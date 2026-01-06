@@ -98,6 +98,24 @@ export const api = {
     check: (invoiceId: string) => apiClient.get(`/qpay/check/${invoiceId}`),
     getPayment: (invoiceId: string) =>
       apiClient.get(`/qpay/payment/${invoiceId}`),
+    cancelInvoice: (invoiceId: string) =>
+      apiClient.delete(`/qpay/invoice/${invoiceId}`),
+    getPaymentDetails: (paymentId: string) =>
+      apiClient.get(`/qpay/payment-details/${paymentId}`),
+    listPayments: (
+      startDate: string,
+      endDate: string,
+      pageNumber?: number,
+      pageLimit?: number,
+    ) =>
+      apiClient.post('/qpay/payments/list', {
+        startDate,
+        endDate,
+        pageNumber,
+        pageLimit,
+      }),
+    refundPayment: (paymentId: string) =>
+      apiClient.post(`/qpay/refund/${paymentId}`),
   },
 
   // Users

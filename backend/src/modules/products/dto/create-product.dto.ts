@@ -13,12 +13,12 @@ export class CreateProductDto {
   @ApiProperty({ example: 'Chanel No. 5' })
   @IsString()
   @IsNotEmpty()
-  name: string;
+  name!: string;
 
   @ApiProperty({ example: 'chanel-no-5' })
   @IsString()
   @IsNotEmpty()
-  slug: string;
+  slug!: string;
 
   @ApiProperty({ example: 'Iconic feminine fragrance...' })
   @IsString()
@@ -33,17 +33,17 @@ export class CreateProductDto {
   @ApiProperty({ example: 1 })
   @IsNumber()
   @IsNotEmpty()
-  brandId: number;
+  brandId!: number;
 
   @ApiProperty({ example: 1 })
   @IsNumber()
   @IsNotEmpty()
-  categoryId: number;
+  categoryId!: number;
 
   @ApiProperty({ example: 299.99 })
   @IsNumber()
   @Min(0)
-  price: number;
+  price!: number;
 
   @ApiProperty({ example: 399.99, required: false })
   @IsNumber()
@@ -63,7 +63,7 @@ export class CreateProductDto {
   @ApiProperty({ example: 100 })
   @IsNumber()
   @Min(0)
-  stock: number;
+  stock!: number;
 
   @ApiProperty({ example: '100' })
   @IsString()

@@ -26,7 +26,7 @@ interface QPayInvoiceResponse {
   }>;
 }
 
-interface QPayPaymentCheckResponse {
+export interface QPayPaymentCheckResponse {
   count: number;
   paid_amount: number;
   rows: Array<{
@@ -198,5 +198,232 @@ export class QPayService {
         order: true,
       },
     });
+  }
+
+  async refreshToken(refreshToken: string): Promise<string> {
+    try {
+      const response = await axios.post<QPayAuthResponse>(
+        `${this.baseURL}/v2/auth/refresh`,
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${refreshToken}`,
+          },
+        },
+      );
+
+      this.accessToken = response.data.access_token;
+      return this.accessToken;
+    } catch (error) {
+      throw new BadRequestException('Failed to refresh QPay token');
+    }
+  }
+
+  async createDetailedInvoice(
+    orderId: number,
+    amount: number,
+    description: string,
+    callbackUrl: string,
+    lineItems: Array<{
+      productName: string;
+      quantity: number;
+      unitPrice: number;
+      tax?: number;
+    }>,
+    customerData?: {
+      register?: string;
+      name?: string;
+      email?: string;
+      phone?: string;
+    },
+  ): Promise<QPayInvoiceResponse> {
+    if (!this.accessToken) {
+      await this.authenticate();
+    }
+
+    try {
+      const invoiceNumber = `ORD-${orderId}-${Date.now()}`;
+
+      const lines = lineItems.map((item) => ({
+        line_description: item.productName,
+        line_quantity: item.quantity.toFixed(2),
+        line_unit_price: item.unitPrice.toFixed(2),
+        taxes: item.tax
+          ? [
+              {
+                tax_code: 'VAT',
+                description: 'НӨАТ',
+                amount: item.tax,
+              },
+            ]
+          : [],
+      }));
+
+      const response = await axios.post<QPayInvoiceResponse>(
+        `${this.baseURL}/v2/invoice`,
+        {
+          invoice_code: this.invoiceCode,
+          sender_invoice_no: invoiceNumber,
+          invoice_receiver_code: 'terminal',
+          invoice_description: description,
+          amount: amount,
+          callback_url: callbackUrl,
+          sender_branch_code: 'MAIN',
+          sender_staff_code: 'online',
+          enable_expiry: false,
+          allow_partial: false,
+          allow_exceed: false,
+          invoice_receiver_data: customerData,
+          lines: lines,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${this.accessToken}`,
+          },
+        },
+      );
+
+      // Save invoice data to payments table
+      await this.db.insert(schema.payments).values({
+        orderId,
+        paymentMethod: 'qpay',
+        qpayInvoiceId: response.data.invoice_id,
+        amount: amount.toString(),
+        status: 'pending',
+        paymentData: response.data,
+      });
+
+      return response.data;
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.status === 401) {
+        await this.authenticate();
+        return this.createDetailedInvoice(
+          orderId,
+          amount,
+          description,
+          callbackUrl,
+          lineItems,
+          customerData,
+        );
+      }
+      throw new BadRequestException('Failed to create QPay detailed invoice');
+    }
+  }
+
+  async cancelInvoice(invoiceId: string): Promise<void> {
+    if (!this.accessToken) {
+      await this.authenticate();
+    }
+
+    try {
+      await axios.delete(`${this.baseURL}/v2/invoice/${invoiceId}`, {
+        headers: {
+          Authorization: `Bearer ${this.accessToken}`,
+        },
+      });
+
+      // Update payment status in database
+      await this.db
+        .update(schema.payments)
+        .set({ status: 'failed' })
+        .where(eq(schema.payments.qpayInvoiceId, invoiceId));
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.status === 401) {
+        await this.authenticate();
+        return this.cancelInvoice(invoiceId);
+      }
+      throw new BadRequestException('Failed to cancel QPay invoice');
+    }
+  }
+
+  async getPaymentDetails(paymentId: string): Promise<any> {
+    if (!this.accessToken) {
+      await this.authenticate();
+    }
+
+    try {
+      const response = await axios.get(
+        `${this.baseURL}/v2/payment/${paymentId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${this.accessToken}`,
+          },
+        },
+      );
+
+      return response.data;
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.status === 401) {
+        await this.authenticate();
+        return this.getPaymentDetails(paymentId);
+      }
+      throw new BadRequestException('Failed to get payment details');
+    }
+  }
+
+  async listPayments(
+    startDate: string,
+    endDate: string,
+    pageNumber = 1,
+    pageLimit = 100,
+  ): Promise<any> {
+    if (!this.accessToken) {
+      await this.authenticate();
+    }
+
+    try {
+      const response = await axios.post(
+        `${this.baseURL}/v2/payment/list`,
+        {
+          object_type: 'INVOICE',
+          object_id: this.invoiceCode,
+          start_date: startDate,
+          end_date: endDate,
+          offset: {
+            page_number: pageNumber,
+            page_limit: pageLimit,
+          },
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${this.accessToken}`,
+          },
+        },
+      );
+
+      return response.data;
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.status === 401) {
+        await this.authenticate();
+        return this.listPayments(startDate, endDate, pageNumber, pageLimit);
+      }
+      throw new BadRequestException('Failed to list payments');
+    }
+  }
+
+  async refundPayment(paymentId: string): Promise<void> {
+    if (!this.accessToken) {
+      await this.authenticate();
+    }
+
+    try {
+      await axios.delete(`${this.baseURL}/v2/payment/refund/${paymentId}`, {
+        headers: {
+          Authorization: `Bearer ${this.accessToken}`,
+        },
+      });
+
+      // Update payment status in database
+      await this.db
+        .update(schema.payments)
+        .set({ status: 'refunded' })
+        .where(eq(schema.payments.qpayPaymentId, paymentId));
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.status === 401) {
+        await this.authenticate();
+        return this.refundPayment(paymentId);
+      }
+      throw new BadRequestException('Failed to refund payment');
+    }
   }
 }

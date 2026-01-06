@@ -5,11 +5,11 @@ import { ApiProperty } from '@nestjs/swagger';
 class OrderItemDto {
   @ApiProperty()
   @IsNumber()
-  productId: number;
+  productId!: number;
 
   @ApiProperty()
   @IsNumber()
-  quantity: number;
+  quantity!: number;
 }
 
 export class CreateOrderDto {
@@ -22,7 +22,7 @@ export class CreateOrderDto {
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => OrderItemDto)
-  items: OrderItemDto[];
+  items!: OrderItemDto[];
 
   @ApiProperty({ required: false })
   @IsString()

@@ -17,7 +17,12 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  async validate(payload: { sub: number; email: string; role: string }) {
+  async validate(payload: { sub: number; email: string; role: string; type?: string }) {
+    // Only allow access tokens for authentication
+    if (payload.type === 'refresh' || payload.type === 'password-reset' || payload.type === 'email-verification') {
+      throw new UnauthorizedException('Invalid token type for authentication');
+    }
+
     const user = await this.authService.validateUser(payload.sub);
     if (!user) {
       throw new UnauthorizedException();

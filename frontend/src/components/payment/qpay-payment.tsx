@@ -5,6 +5,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api-client';
 import Image from 'next/image';
+import { toast } from 'sonner';
+import { XIcon } from 'lucide-react';
 
 interface QPayPaymentProps {
   invoiceId: string;
@@ -30,6 +32,7 @@ export function QPayPayment({
 }: QPayPaymentProps) {
   const [isOpen, setIsOpen] = useState(true);
   const [isChecking, setIsChecking] = useState(false);
+  const [isCancelling, setIsCancelling] = useState(false);
 
   // Poll payment status every 3 seconds
   useEffect(() => {
@@ -57,12 +60,38 @@ export function QPayPayment({
       if (response.data.paid_amount > 0) {
         onSuccess();
       } else {
-        alert('Payment not yet received. Please complete the payment.');
+        toast.info('Payment not yet received', {
+          description: 'Please complete the payment.',
+        });
       }
     } catch (error) {
       console.error('Payment check failed:', error);
+      toast.error('Failed to check payment status');
     } finally {
       setIsChecking(false);
+    }
+  };
+
+  const handleCancelInvoice = async () => {
+    if (!confirm('Are you sure you want to cancel this payment? This cannot be undone.')) {
+      return;
+    }
+
+    setIsCancelling(true);
+    try {
+      await api.qpay.cancelInvoice(invoiceId);
+      toast.success('Payment cancelled', {
+        description: 'The invoice has been cancelled.',
+      });
+      setIsOpen(false);
+      onCancel();
+    } catch (error) {
+      console.error('Failed to cancel payment:', error);
+      toast.error('Failed to cancel payment', {
+        description: 'Please try again or contact support.',
+      });
+    } finally {
+      setIsCancelling(false);
     }
   };
 
@@ -75,7 +104,18 @@ export function QPayPayment({
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Complete Payment with QPay</DialogTitle>
+          <div className="flex items-center justify-between">
+            <DialogTitle>Complete Payment with QPay</DialogTitle>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleCancelInvoice}
+              disabled={isCancelling}
+              className="h-8 w-8 p-0"
+            >
+              <XIcon className="h-4 w-4" />
+            </Button>
+          </div>
         </DialogHeader>
 
         <div className="space-y-6">
@@ -122,13 +162,31 @@ export function QPayPayment({
           <div className="flex gap-2">
             <Button
               onClick={handleCheckStatus}
-              disabled={isChecking}
+              disabled={isChecking || isCancelling}
               className="flex-1"
             >
               {isChecking ? 'Checking...' : 'Check Payment Status'}
             </Button>
-            <Button onClick={handleClose} variant="outline" className="flex-1">
-              Cancel
+            <Button
+              onClick={handleClose}
+              variant="outline"
+              disabled={isChecking || isCancelling}
+              className="flex-1"
+            >
+              Close
+            </Button>
+          </div>
+
+          {/* Cancel Invoice */}
+          <div className="pt-2 border-t">
+            <Button
+              onClick={handleCancelInvoice}
+              variant="ghost"
+              size="sm"
+              disabled={isChecking || isCancelling}
+              className="w-full text-red-600 hover:text-red-700 hover:bg-red-50"
+            >
+              {isCancelling ? 'Cancelling...' : 'Cancel This Payment'}
             </Button>
           </div>
 

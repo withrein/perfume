@@ -2,22 +2,22 @@ import {
   IsEmail,
   IsNotEmpty,
   IsString,
-  MinLength,
   IsOptional,
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
+import { IsStrongPassword } from '../decorators/password-strength.decorator';
 
 export class RegisterDto {
   @ApiProperty({ example: 'user@example.com' })
   @IsEmail()
   @IsNotEmpty()
-  email: string;
+  email!: string;
 
-  @ApiProperty({ example: 'Password123!' })
+  @ApiProperty({ example: 'SecurePassword123!' })
   @IsString()
   @IsNotEmpty()
-  @MinLength(6)
-  password: string;
+  @IsStrongPassword()
+  password!: string;
 
   @ApiProperty({ example: 'John', required: false })
   @IsString()
