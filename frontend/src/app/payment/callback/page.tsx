@@ -60,7 +60,7 @@ export default function PaymentCallbackPage() {
       console.error('Payment verification failed:', error);
       setStatus('failed');
       toast.error('Payment verification failed', {
-        description: 'Please contact support if this issue persists.',
+      description: 'Please contact support if this issue persists.',
       });
     }
   };

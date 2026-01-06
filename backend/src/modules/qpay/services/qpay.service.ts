@@ -82,6 +82,12 @@ export class QPayService {
     amount: number,
     description: string,
     callbackUrl: string,
+    customerInfo?: {
+      name?: string;
+      email?: string;
+      phone?: string;
+      register?: string;
+    },
   ): Promise<QPayInvoiceResponse> {
     if (!this.accessToken) {
       await this.authenticate();
@@ -89,6 +95,9 @@ export class QPayService {
 
     try {
       const invoiceNumber = `ORD-${orderId}-${Date.now()}`;
+      
+      // Calculate VAT (10% of amount)
+      const vatAmount = Math.round(amount * 0.1);
 
       const response = await axios.post<QPayInvoiceResponse>(
         `${this.baseURL}/v2/invoice`,
@@ -96,9 +105,37 @@ export class QPayService {
           invoice_code: this.invoiceCode,
           sender_invoice_no: invoiceNumber,
           invoice_receiver_code: 'terminal',
+          sender_branch_code: 'MAIN',
           invoice_description: description,
+          enable_expiry: false,
+          allow_partial: false,
+          allow_exceed: false,
           amount: amount,
           callback_url: callbackUrl,
+          sender_staff_code: 'online',
+          invoice_receiver_data: customerInfo ? {
+            register: customerInfo.register || '',
+            name: customerInfo.name || '',
+            email: customerInfo.email || '',
+            phone: customerInfo.phone || '',
+          } : undefined,
+          lines: [
+            {
+              tax_product_code: '6401',
+              line_description: description,
+              line_quantity: '1.00',
+              line_unit_price: amount.toFixed(2),
+              note: `Order #${orderId}`,
+              taxes: [
+                {
+                  tax_code: 'VAT',
+                  description: 'НӨАТ',
+                  amount: vatAmount,
+                  note: 'VAT 10%',
+                },
+              ],
+            },
+          ],
         },
         {
           headers: {
@@ -122,7 +159,7 @@ export class QPayService {
       if (axios.isAxiosError(error) && error.response?.status === 401) {
         // Token expired, re-authenticate and retry
         await this.authenticate();
-        return this.createInvoice(orderId, amount, description, callbackUrl);
+        return this.createInvoice(orderId, amount, description, callbackUrl, customerInfo);
       }
       throw new BadRequestException('Failed to create QPay invoice');
     }

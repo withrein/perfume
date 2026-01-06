@@ -79,15 +79,15 @@ export default function ProductsPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-7xl mx-auto px-4">
+    <div className="min-h-screen bg-white py-8">
+      <div className="max-w-6xl mx-auto px-4">
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-3xl font-bold">Products</h1>
           <div className="flex gap-4">
@@ -118,13 +118,13 @@ export default function ProductsPage() {
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {products.map((product) => (
               <Card key={product.id} className="overflow-hidden">
-                <div className="h-48 bg-gradient-to-br from-purple-100 to-pink-100 flex items-center justify-center">
+                <div className="h-48 bg-gray-100 flex items-center justify-center">
                   <span className="text-4xl">🧴</span>
                 </div>
                 <CardHeader>
                   <div className="text-sm text-gray-500">{product.brand.name}</div>
                   <h2 className="text-xl font-semibold">{product.name}</h2>
-                  <p className="text-sm text-gray-600">{product.shortDescription}</p>
+                  <p className="text-sm text-gray-500">{product.shortDescription}</p>
                 </CardHeader>
                 <CardContent>
                   <div className="flex items-baseline gap-2">

@@ -64,8 +64,8 @@ export default function OrdersPage() {
 
   if (loading) {
     return (
-      <div className="container py-8">
-        <div className="flex items-center justify-center min-h-100">
+      <div className="min-h-screen bg-white py-8">
+        <div className="max-w-4xl mx-auto px-4 flex items-center justify-center min-h-[200px]">
           <p className="text-gray-500">Loading orders...</p>
         </div>
       </div>
@@ -73,13 +73,14 @@ export default function OrdersPage() {
   }
 
   return (
-    <div className="container py-8">
-      <h1 className="text-3xl font-bold mb-6">My Orders</h1>
+    <div className="min-h-screen bg-white py-8">
+      <div className="max-w-4xl mx-auto px-4">
+        <h1 className="text-3xl font-bold mb-6">My Orders</h1>
 
-      {orders.length === 0 ? (
-        <Card>
-          <CardContent className="py-12 text-center">
-            <p className="text-gray-500 mb-4">No orders yet</p>
+        {orders.length === 0 ? (
+          <Card>
+            <CardContent className="py-12 text-center">
+              <p className="text-gray-500 mb-4">No orders yet</p>
             <Button onClick={() => router.push('/')}>Start Shopping</Button>
           </CardContent>
         </Card>
@@ -141,7 +142,7 @@ export default function OrdersPage() {
 
                   {/* Payment Info */}
                   {order.payments && order.payments.length > 0 && (
-                    <div className="text-sm text-gray-600">
+                    <div className="text-sm text-gray-500">
                       <span className="font-medium">Payment:</span>{' '}
                       {order.payments[0].paymentMethod} -{' '}
                       <Badge variant="outline" className="ml-1">
@@ -156,5 +157,6 @@ export default function OrdersPage() {
         </div>
       )}
     </div>
+  </div>
   );
 }

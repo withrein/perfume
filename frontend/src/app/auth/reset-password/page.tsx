@@ -67,17 +67,17 @@ function ResetPasswordForm() {
 
   if (isSuccess) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+      <div className="min-h-screen flex items-center justify-center bg-white px-4">
         <Card className="w-full max-w-md">
           <CardHeader>
             <h1 className="text-2xl font-bold text-center">Password Reset!</h1>
           </CardHeader>
           <CardContent className="text-center space-y-4">
             <div className="text-6xl">✅</div>
-            <p className="text-gray-600">
+            <p className="text-gray-500">
               Your password has been successfully reset.
             </p>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-gray-400">
               Redirecting to login...
             </p>
           </CardContent>
@@ -88,14 +88,14 @@ function ResetPasswordForm() {
 
   if (!token && error) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+      <div className="min-h-screen flex items-center justify-center bg-white px-4">
         <Card className="w-full max-w-md">
           <CardHeader>
             <h1 className="text-2xl font-bold text-center">Invalid Link</h1>
           </CardHeader>
           <CardContent className="text-center space-y-4">
             <div className="text-6xl">❌</div>
-            <p className="text-gray-600">
+            <p className="text-gray-500">
               This password reset link is invalid or has expired.
             </p>
           </CardContent>
@@ -110,11 +110,11 @@ function ResetPasswordForm() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+    <div className="min-h-screen flex items-center justify-center bg-white px-4">
       <Card className="w-full max-w-md">
         <CardHeader>
           <h1 className="text-2xl font-bold text-center">Reset Password</h1>
-          <p className="text-center text-gray-600">
+          <p className="text-center text-gray-500">
             Enter your new password
           </p>
         </CardHeader>
@@ -159,9 +159,9 @@ function ResetPasswordForm() {
           </form>
         </CardContent>
         <CardFooter className="flex justify-center">
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-gray-500">
             Remember your password?{' '}
-            <Link href="/auth/login" className="text-blue-600 hover:underline">
+            <Link href="/auth/login" className="text-gray-900 hover:underline">
               Sign in
             </Link>
           </p>
@@ -174,7 +174,7 @@ function ResetPasswordForm() {
 export default function ResetPasswordPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-screen flex items-center justify-center bg-white">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
       </div>
     }>

@@ -32,17 +32,17 @@ export default function ForgotPasswordPage() {
 
   if (isSubmitted) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+      <div className="min-h-screen flex items-center justify-center bg-white px-4">
         <Card className="w-full max-w-md">
           <CardHeader>
             <h1 className="text-2xl font-bold text-center">Check Your Email</h1>
           </CardHeader>
           <CardContent className="text-center space-y-4">
             <div className="text-6xl">📧</div>
-            <p className="text-gray-600">
+            <p className="text-gray-500">
               If an account exists for <strong>{email}</strong>, we've sent a password reset link.
             </p>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-gray-400">
               Check your inbox and spam folder. The link will expire in 1 hour.
             </p>
           </CardContent>
@@ -57,11 +57,11 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+    <div className="min-h-screen flex items-center justify-center bg-white px-4">
       <Card className="w-full max-w-md">
         <CardHeader>
           <h1 className="text-2xl font-bold text-center">Forgot Password?</h1>
-          <p className="text-center text-gray-600">
+          <p className="text-center text-gray-500">
             Enter your email and we'll send you a reset link
           </p>
         </CardHeader>

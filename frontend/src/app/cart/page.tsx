@@ -63,7 +63,7 @@ export default function CartPage() {
 
   if (status === 'loading' || isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
       </div>
     );
@@ -74,7 +74,7 @@ export default function CartPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
+    <div className="min-h-screen bg-white py-8">
       <div className="max-w-4xl mx-auto px-4">
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-3xl font-bold">Shopping Cart</h1>
@@ -111,12 +111,12 @@ export default function CartPage() {
                         key={item.id}
                         className="flex items-center gap-4 pb-4 border-b last:border-b-0"
                       >
-                        <div className="w-20 h-20 bg-gradient-to-br from-purple-100 to-pink-100 rounded flex items-center justify-center">
+                        <div className="w-20 h-20 bg-gray-100 rounded flex items-center justify-center">
                           <span className="text-2xl">🧴</span>
                         </div>
                         <div className="flex-1">
                           <h3 className="font-medium">{item.product.name}</h3>
-                          <p className="text-sm text-gray-600">{item.product.brand.name}</p>
+                          <p className="text-sm text-gray-500">{item.product.brand.name}</p>
                           <p className="text-sm font-semibold">₮{formatPrice(item.product.price)}</p>
                         </div>
                         <div className="flex items-center gap-2">
