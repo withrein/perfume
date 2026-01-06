@@ -49,8 +49,6 @@ export const api = {
       lastName?: string;
       phone?: string;
     }) => apiClient.post('/auth/register', data),
-    login: (email: string, password: string) =>
-      apiClient.post('/auth/login', { email, password }),
     forgotPassword: (email: string) =>
       apiClient.post('/auth/forgot-password', { email }),
     resetPassword: (token: string, newPassword: string) =>
