@@ -204,6 +204,7 @@ export const payments = pgTable('payments', {
   paymentData: json('payment_data'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  
 });
 
 // Reviews Table
