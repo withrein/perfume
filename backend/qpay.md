@@ -533,4 +533,3 @@ base_url	https://merchant.qpay.mn/v2	QPay API base URL
 username	GRAND_IT	QPay merchant username
 password	gY8ljnov	QPay merchant password
 invoice_code	GRAND_IT_INVOICE	Invoice code for creating invoices
-callback_url	http://localhost:3000/qpay/callback	Webhook callback URL
