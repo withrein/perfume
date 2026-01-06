@@ -25,6 +25,8 @@ export default function LoginPage() {
         email,
         password,
         redirect: false,
+        authorizationParams : { callbackUrl: '/' },
+
       });
 
       if (result?.error) {
@@ -79,6 +81,11 @@ export default function LoginPage() {
                 placeholder="••••••••"
                 required
               />
+            </div>
+            <div className="text-right">
+              <Link href="/auth/forgot-password" className="text-sm text-blue-600 hover:underline">
+                Forgot password?
+              </Link>
             </div>
             <Button type="submit" className="w-full" disabled={isLoading}>
               {isLoading ? 'Signing in...' : 'Sign In'}

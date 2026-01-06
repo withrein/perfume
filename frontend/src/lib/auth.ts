@@ -24,10 +24,10 @@ export const authConfig = {
             password: credentials.password,
           });
 
-          if (response.data && response.data.user && response.data.token) {
+          if (response.data && response.data.user && response.data.accessToken) {
             return {
               ...response.data.user,
-              accessToken: response.data.token,
+              accessToken: response.data.accessToken,
             };
           }
 

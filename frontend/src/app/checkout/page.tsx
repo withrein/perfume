@@ -11,16 +11,16 @@ import { QPayPayment } from '@/components/payment/qpay-payment';
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const { items, getTotalPrice, clearCart } = useCartStore();
   const [isLoading, setIsLoading] = useState(false);
   const [paymentData, setPaymentData] = useState<any>(null);
 
   useEffect(() => {
-    if (!session) {
+    if (status === 'unauthenticated') {
       router.push('/auth/login');
     }
-  }, [session, router]);
+  }, [status, router]);
 
   const handlePlaceOrder = async () => {
     if (items.length === 0) {
@@ -58,7 +58,15 @@ export default function CheckoutPage() {
     setPaymentData(null);
   };
 
-  if (!session) {
+  if (status === 'loading') {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+      </div>
+    );
+  }
+
+  if (status === 'unauthenticated') {
     return null;
   }
 

@@ -21,6 +21,7 @@ import { EmailAlreadyVerifiedException } from '../exceptions/email-already-verif
 import { InvalidVerificationTokenException } from '../exceptions/invalid-verification-token.exception';
 import { InvalidTokenException } from '../exceptions/invalid-token.exception';
 import { ExpiredTokenException } from '../exceptions/expired-token.exception';
+import { EmailService } from './email.service';
 
 interface TokenPayload {
   sub: number;
@@ -35,6 +36,7 @@ export class AuthService {
     @Inject(DRIZZLE) private db: NeonHttpDatabase<typeof schema>,
     private jwtService: JwtService,
     private configService: ConfigService,
+    private emailService: EmailService,
   ) {}
 
   async register(registerDto: RegisterDto) {
@@ -189,10 +191,8 @@ export class AuthService {
       },
     );
 
-    // In production, you would send an email with the reset link
-    // For now, we'll log it to the console
-    console.log('Password reset token:', resetToken);
-    console.log('Reset link:', `${this.configService.get('FRONTEND_URL')}/reset-password?token=${resetToken}`);
+    // Send password reset email
+    await this.emailService.sendPasswordResetEmail(user.email, resetToken);
 
     return {
       message: 'If the email exists, a password reset link has been sent',
